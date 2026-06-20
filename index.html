@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Champions: Unbound Companion App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <div class="menu-wrapper">
+      <button class="menu-btn" onclick="toggleMenu()">☰</button>
+      <div id="menuDropdown" class="menu-dropdown">
+        <button onclick="showTracker()">Tracker</button>
+        <button onclick="showRules()">Rules</button>
+        <button onclick="showCardDatabase()">Card Database</button>
+        <button onclick="showChampionLibrary()">Champion Library</button>
+        <button onclick="showDiceTray()">Dice Tray</button>
+        <button onclick="showDeckBuilder()">Deck Builder</button>
+        <button onclick="showSoloAI()">Solo Opponent AI</button>
+        <button onclick="showBalanceSimulator()">Balance Simulator</button>
+      </div>
+    </div>
+
+    <div id="trackerPage">
+      <section class="hero">
+        <div class="star-line"><span></span><b>✦</b><span></span></div>
+        <h1>Champions: Unbound</h1>
+        <h2>Companion App</h2>
+      </section>
+
+      <section class="tracker-card">
+        <div class="champion-header">
+          <div>
+            <label for="championSelect">Your Champion</label>
+            <select id="championSelect" onchange="loadChampionProfile()">
+              <option value="selene">Selene</option>
+              <option value="mark">Mark</option>
+              <option value="custom">Custom Champion</option>
+            </select>
+          </div>
+          <div class="profile-icon" id="championIcon">☾</div>
+        </div>
+
+        <section class="champion-info">
+          <strong id="championPassiveTitle">Passive — Calculated Future</strong>
+          <p id="championPassiveText">Once per turn, after a D20 roll, you may increase or decrease the result by 1.</p>
+          <small id="championBasic">Basic Attack: 1 AP → 1 Damage</small>
+        </section>
+
+        <div class="stats-grid three">
+          <section class="stat-box health-box">
+            <h3>Health ♥</h3>
+            <div class="stat-control small">
+              <button onclick="changeHealth(-1)">−</button>
+              <strong id="health">15</strong>
+              <button onclick="changeHealth(1)">+</button>
+            </div>
+            <div class="quick-controls two">
+              <button onclick="changeHealth(-5)">-5</button>
+              <button onclick="changeHealth(5)">+5</button>
+            </div>
+          </section>
+
+          <section class="stat-box armor-box">
+            <h3>Armor 🛡</h3>
+            <div class="stat-control small">
+              <button onclick="changeArmor(-1)">−</button>
+              <strong id="armor">2</strong>
+              <button onclick="changeArmor(1)">+</button>
+            </div>
+            <div class="quick-controls two">
+              <button onclick="changeArmor(-2)">-2</button>
+              <button onclick="changeArmor(2)">+2</button>
+            </div>
+          </section>
+
+          <section class="stat-box ap-box">
+            <h3>AP ϟ</h3>
+            <div class="stat-control small">
+              <button onclick="changeAP(-1)">−</button>
+              <strong id="ap">3</strong>
+              <button onclick="changeAP(1)">+</button>
+            </div>
+            <div class="quick-controls two">
+              <button onclick="changeAP(-1)">-1</button>
+              <button onclick="changeAP(1)">+1</button>
+            </div>
+            <button class="ap-refresh-btn" onclick="nextTurn()">↻ Refresh AP</button>
+          </section>
+        </div>
+
+        <section class="signature-card">
+          <div>
+            <strong id="signatureName">Signature Ability — Command Reality</strong>
+            <small id="signatureText">2 AP • Focus 17</small>
+          </div>
+          <button onclick="rollSignature()">Roll</button>
+        </section>
+
+
+        <section class="attributes-card">
+          <h3 class="attributes-title">▥ Attributes</h3>
+
+          <div class="attribute-row" onclick="rollAttribute('might')">
+            <span class="attr-icon might">✊</span><strong>Might</strong><b id="might">1</b>
+            <div onclick="event.stopPropagation()"><button onclick="changeAttribute('might', -1)">−</button><button onclick="changeAttribute('might', 1)">+</button></div>
+          </div>
+
+          <div class="attribute-row" onclick="rollAttribute('speed')">
+            <span class="attr-icon speed">➤</span><strong>Speed</strong><b id="speed">4</b>
+            <div onclick="event.stopPropagation()"><button onclick="changeAttribute('speed', -1)">−</button><button onclick="changeAttribute('speed', 1)">+</button></div>
+          </div>
+
+          <div class="attribute-row" onclick="rollAttribute('resolve')">
+            <span class="attr-icon resolve">⬟</span><strong>Resolve</strong><b id="resolve">2</b>
+            <div onclick="event.stopPropagation()"><button onclick="changeAttribute('resolve', -1)">−</button><button onclick="changeAttribute('resolve', 1)">+</button></div>
+          </div>
+
+          <div class="attribute-row" onclick="rollAttribute('focus')">
+            <span class="attr-icon focus">◉</span><strong>Focus</strong><b id="focus">5</b>
+            <div onclick="event.stopPropagation()"><button onclick="changeAttribute('focus', -1)">−</button><button onclick="changeAttribute('focus', 1)">+</button></div>
+          </div>
+
+          <div class="attribute-row" onclick="rollAttribute('influence')">
+            <span class="attr-icon influence">♛</span><strong>Influence</strong><b id="influence">3</b>
+            <div onclick="event.stopPropagation()"><button onclick="changeAttribute('influence', -1)">−</button><button onclick="changeAttribute('influence', 1)">+</button></div>
+          </div>
+        </section>
+
+
+        <button class="reset-panel" onclick="resetGame()">⟳ Reset Game</button>
+      </section>
+    </div>
+
+    
+    <div id="rulesPage" class="rules-page">
+      <h2>📖 Champions: Unbound Rules</h2>
+
+      <div class="rule-section">
+        <h3>⚔️ Objective</h3>
+        <p>Reduce your opponent's Champion Health to 0 to win.</p>
+      </div>
+
+      <div class="rule-section">
+        <h3>🎴 Setup</h3>
+        <p>• Select your Champion.</p>
+        <p>• Set starting Health, Armor, AP, and Attributes.</p>
+        <p>• Players complete their setup phase before damage can be dealt.</p>
+      </div>
+
+      <div class="rule-section">
+        <h3>⚡ Turn Flow</h3>
+        <p>1. Refresh AP to your Champion's starting AP.</p>
+        <p>2. Play cards and use abilities.</p>
+        <p>3. Attack or use Signature Techniques.</p>
+        <p>4. Unused AP may be used for reactions.</p>
+      </div>
+
+      <div class="rule-section">
+        <h3>🎲 Attribute Rolls</h3>
+        <p>Roll a D20 + Attribute.</p>
+        <p>Success happens when the total meets the difficulty.</p>
+        <p>⭐ Natural 20 triggers bonus effects.</p>
+        <p>💀 Natural 1 triggers failure effects.</p>
+      </div>
+
+      <div class="rule-section">
+        <h3>🔥 Signature Techniques</h3>
+        <p>• Pay the AP cost.</p>
+        <p>• Roll the required Attribute check.</p>
+        <p>• Apply Success, Nat 20, or Nat 1 effects.</p>
+      </div>
+
+      <div class="rule-section">
+        <h3>🗡️ Basic Attacks</h3>
+        <p>• Basic Attacks cost AP.</p>
+        <p>• Champions may only Basic Attack once per turn unless an effect allows more.</p>
+      </div>
+
+      <div class="rule-section">
+        <h3>🛡️ Armor</h3>
+        <p>Damage removes Armor before Health unless stated otherwise.</p>
+      </div>
+
+      <div class="rule-section">
+        <h3>👥 Allies</h3>
+        <p>• Allies can block.</p>
+        <p>• Allies attack only if Champion abilities or effects allow them.</p>
+      </div>
+    </div>
+
+
+    <div id="cardDatabasePage" class="library-page app-page">
+      <h2>🗂️ Card Database</h2>
+      <p class="page-subtitle">Browse the 75-card non-Champion Alpha Set as text-only references.</p>
+
+      <div class="search-panel">
+        <input id="cardSearch" type="search" placeholder="Search cards, types, or attributes..." oninput="renderCardDatabase()" />
+        <select id="cardTypeFilter" onchange="renderCardDatabase()">
+          <option value="all">All Types</option>
+          <option value="Signature Technique">Signature Techniques</option>
+          <option value="Technique">Techniques</option>
+          <option value="Weapon">Weapons</option>
+          <option value="Armor">Armor</option>
+          <option value="Relic">Relics</option>
+          <option value="Ally">Allies</option>
+          <option value="Reaction">Reactions</option>
+        </select>
+      </div>
+
+      <div class="selected-card-view" id="selectedCardView">
+        <div class="selected-card-empty">Select a card to view its full text.</div>
+      </div>
+
+      <div id="cardDatabaseList" class="database-grid"></div>
+    </div>
+
+    <div id="championLibraryPage" class="library-page app-page">
+      <h2>👑 Champion Library</h2>
+      <p class="page-subtitle">Review Champion profiles before loading one into the tracker.</p>
+      <div id="championLibraryList" class="champion-library-grid"></div>
+    </div>
+
+    <div id="diceTrayPage" class="library-page app-page">
+      <h2>🎲 Dice Tray</h2>
+      <p class="page-subtitle">Roll common dice, attribute checks, or a custom difficulty check.</p>
+
+      <section class="dice-result-card">
+        <div id="diceResult">Ready to roll</div>
+        <small id="diceFormula">Choose a die below.</small>
+      </section>
+
+      <section class="dice-grid">
+        <button onclick="rollDie(4)">D4</button>
+        <button onclick="rollDie(6)">D6</button>
+        <button onclick="rollDie(8)">D8</button>
+        <button onclick="rollDie(10)">D10</button>
+        <button onclick="rollDie(12)">D12</button>
+        <button onclick="rollDie(20)">D20</button>
+      </section>
+
+      <section class="custom-roll-panel">
+        <h3>Attribute Check</h3>
+        <div class="custom-roll-controls">
+          <select id="diceAttribute">
+            <option value="might">Might</option>
+            <option value="speed">Speed</option>
+            <option value="resolve">Resolve</option>
+            <option value="focus">Focus</option>
+            <option value="influence">Influence</option>
+          </select>
+          <input id="diceDifficulty" type="number" min="1" max="40" placeholder="Difficulty" />
+          <button onclick="rollDiceTrayAttribute()">Roll Check</button>
+        </div>
+      </section>
+
+      <section class="history-card dice-history-card">
+        <strong>Dice Tray History</strong>
+        <div id="diceHistory">No dice rolled yet.</div>
+      </section>
+    </div>
+
+
+    <div id="deckBuilderPage" class="library-page app-page">
+      <h2>🧱 Deck Builder</h2>
+      <p class="page-subtitle">Build a 50-card test deck from the current 75-card Alpha Set. Opening Hand Tester is built in.</p>
+
+      <section class="tool-panel">
+        <div class="builder-top">
+          <label>Deck Name
+            <input id="deckName" type="text" placeholder="Selene Focus Test Deck" oninput="saveDeckBuilder()" />
+          </label>
+          <label>Champion
+            <select id="deckChampion" onchange="saveDeckBuilder(); validateDeck();">
+              <option value="selene">Selene</option>
+              <option value="mark">Mark</option>
+              <option value="custom">Custom Champion</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="deck-stats-bar">
+          <strong id="deckCardCount">0 / 50</strong>
+          <span id="deckValidation">Add cards to begin.</span>
+        </div>
+
+        <div class="deck-actions">
+          <button onclick="clearDeck()">Clear Deck</button>
+          <button onclick="fillSampleDeck()">Auto Fill Test Deck</button>
+          <button onclick="drawOpeningHand()">Draw Opening Hand</button>
+        </div>
+      </section>
+
+      <section class="builder-layout">
+        <div class="tool-panel">
+          <h3>Add Cards</h3>
+          <div class="search-panel compact">
+            <input id="builderSearch" type="search" placeholder="Search card pool..." oninput="renderDeckBuilderPool()" />
+            <select id="builderTypeFilter" onchange="renderDeckBuilderPool()">
+              <option value="all">All Types</option>
+              <option value="Signature Technique">Signature</option>
+              <option value="Technique">Technique</option>
+              <option value="Weapon">Weapon</option>
+              <option value="Armor">Armor</option>
+              <option value="Relic">Relic</option>
+              <option value="Ally">Ally</option>
+              <option value="Reaction">Reaction</option>
+            </select>
+          </div>
+          <div id="deckBuilderPool" class="builder-card-list"></div>
+        </div>
+
+        <div class="tool-panel">
+          <h3>Current Deck</h3>
+          <div id="deckTypeBreakdown" class="type-breakdown"></div>
+          <div id="currentDeckList" class="builder-card-list current-deck"></div>
+        </div>
+      </section>
+
+      <section class="tool-panel opening-hand-panel">
+        <h3>🃏 Opening Hand Tester</h3>
+        <p class="page-subtitle">Draws 5 random cards from your current deck. Use this to test if your deck opens smoothly.</p>
+        <div class="deck-actions">
+          <button onclick="drawOpeningHand()">Draw 5</button>
+          <button onclick="mulliganHand()">Mulligan</button>
+        </div>
+        <div id="openingHandResult" class="opening-hand-grid">No hand drawn yet.</div>
+      </section>
+    </div>
+
+
+    <div id="soloAIPage" class="library-page app-page">
+      <h2>🤖 Solo Opponent AI</h2>
+      <p class="page-subtitle">Test games when nobody is available. The AI spends AP, attacks, rolls Signature Techniques, and logs its actions.</p>
+
+      <section class="tool-panel">
+        <div class="simulator-controls">
+          <label>Opponent
+            <select id="aiOpponentSelect" onchange="previewAIProfile()">
+              <option value="mark">Mark</option>
+              <option value="selene">Selene</option>
+              <option value="custom">Custom Champion</option>
+            </select>
+          </label>
+          <label>Difficulty
+            <select id="aiDifficulty" onchange="previewAIProfile()">
+              <option value="easy">Easy</option>
+              <option value="normal" selected>Normal</option>
+              <option value="champion">Champion</option>
+            </select>
+          </label>
+        </div>
+        <div class="deck-actions solo-actions">
+          <button onclick="startSoloAI()">Start AI Match</button>
+          <button onclick="runAITurn()">Run AI Turn</button>
+          <button onclick="resetSoloAI()">Reset AI</button>
+        </div>
+      </section>
+
+      <section class="solo-layout">
+        <div class="tool-panel solo-status-panel">
+          <h3 id="aiName">AI Opponent</h3>
+          <div class="ai-icon" id="aiIcon">⚔</div>
+          <div class="ai-stat-grid">
+            <div><span>Health</span><b id="aiHealth">—</b></div>
+            <div><span>Armor</span><b id="aiArmor">—</b></div>
+            <div><span>AP</span><b id="aiAP">—</b></div>
+            <div><span>Turn</span><b id="aiTurn">0</b></div>
+          </div>
+          <p id="aiPassive" class="page-subtitle">Choose an opponent and start a match.</p>
+        </div>
+
+        <div class="tool-panel solo-action-panel">
+          <h3>AI Plan</h3>
+          <div id="aiPlanPreview" class="ai-plan-list">No AI selected yet.</div>
+          <h3>Battle Log</h3>
+          <div id="aiBattleLog" class="ai-log">No AI actions yet.</div>
+        </div>
+      </section>
+    </div>
+
+    <div id="balanceSimulatorPage" class="library-page app-page">
+      <h2>📊 Card Balance Simulator</h2>
+      <p class="page-subtitle">Select a card with an attribute difficulty and simulate d20 outcomes for playtesting.</p>
+
+      <section class="tool-panel">
+        <div class="simulator-controls">
+          <label>Card
+            <select id="simCardSelect" onchange="loadSimulatorCard()"></select>
+          </label>
+          <label>Attribute Bonus
+            <input id="simBonus" type="number" min="0" max="10" value="5" />
+          </label>
+          <label>Difficulty
+            <input id="simDifficulty" type="number" min="1" max="30" value="14" />
+          </label>
+          <label>Runs
+            <input id="simRuns" type="number" min="20" max="10000" value="1000" />
+          </label>
+        </div>
+        <button class="wide-action" onclick="runBalanceSimulation()">Run Simulation</button>
+      </section>
+
+      <section id="simCardPreview" class="selected-card-view">
+        <div class="selected-card-empty">Choose a card to inspect its odds.</div>
+      </section>
+
+      <section id="simResults" class="sim-results-grid">
+        <div class="selected-card-empty">Simulation results will appear here.</div>
+      </section>
+    </div>
+
+  </main>
+
+
+  <div id="rollModal" class="roll-modal" onclick="closeRollModal(event)">
+    <div class="roll-modal-card" onclick="event.stopPropagation()">
+      <button class="roll-modal-close" onclick="closeRollModal()">×</button>
+      <div id="rollModalStatus" class="roll-modal-status">ROLL RESULT</div>
+      <h2 id="rollModalTitle">Result</h2>
+      <div id="rollModalTotal" class="roll-modal-total">0</div>
+      <p id="rollModalFormula">d20 + attribute = total</p>
+      <p id="rollModalEffect" class="roll-modal-effect"></p>
+      <button class="roll-modal-ok" onclick="closeRollModal()">Done</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
